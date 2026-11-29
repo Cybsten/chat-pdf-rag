@@ -222,7 +222,15 @@ def format_citations(raw: str, sources: list[Source]) -> tuple[str, list[Source]
                 cited[source.page.number] = source
                 if source.page.reference not in refs:
                     refs.append(source.page.reference)
-        return f"**[{', '.join(refs)}]**" if refs else ""
+        if not refs:
+            return ""
+        mark = f"[{', '.join(refs)}]"
+        before, after = match.string[: match.start()], match.string[match.end() :]
+        if before.count("**") % 2:  # le modele a deja ouvert un passage en gras
+            return mark
+        # Sans espace avant, Markdown affiche les ** au lieu de mettre en gras.
+        space = "" if not before or before[-1].isspace() or before[-1] == "(" else " "
+        return f"{space}**{mark}**" + (" " if after[:1].isalnum() else "")
 
     text = CITATION.sub(replace, raw).strip()
     return text, [cited[n] for n in sorted(cited)]

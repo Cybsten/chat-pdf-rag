@@ -71,12 +71,11 @@ with st.sidebar:
     max_pages = st.slider(
         "Pages consultées par question",
         2,
-        8,
-        4,
+        3 if PUBLIC else 8,
+        3 if PUBLIC else 4,
         help="Plus de pages = plus de contexte, mais plus de tokens consommés.",
     )
     if PUBLIC:
-        max_pages = min(max_pages, 3)
         st.caption("Pas de documents confidentiels : le texte est envoyé à Groq.")
     if st.button("Effacer la conversation"):
         st.session_state.messages = []
