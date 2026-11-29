@@ -9,3 +9,4 @@ chromadb==1.5.9
 fastembed==0.9.1
 pypdf[crypto]==7.2.0
 python-dotenv==1.2.4
+pysqlite3-binary==0.5.4.post2; sys_platform == "linux"

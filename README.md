@@ -80,8 +80,8 @@ pipeline (pages, citations, erreurs), pas la qualité des réponses.
 - **Confidentialité :** avec Groq ou OpenAI, la question et des extraits du document sont
   envoyés à leurs serveurs. Pour un contrat confidentiel, utiliser Ollama.
 - L'index est en mémoire : il est reconstruit après un redémarrage.
-- En cas de déploiement public, ne pas laisser votre clé API dans l'environnement du serveur :
-  tous les visiteurs l'utiliseraient.
+- Déploiement public : avec `PUBLIC_MODE` et `GROQ_API_KEY` dans les secrets du serveur,
+  les visiteurs n'ont pas besoin de clé, mais partagent le quota du propriétaire.
 
 ## Pistes d'amélioration
 

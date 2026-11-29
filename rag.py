@@ -6,7 +6,15 @@ import io
 import re
 import unicodedata
 import uuid
+import weakref
 from dataclasses import dataclass
+
+import sqlite3
+import sys
+
+if sqlite3.sqlite_version_info < (3, 35, 0):  # ex. Streamlit Community Cloud
+    __import__("pysqlite3")
+    sys.modules["sqlite3"] = sys.modules.pop("pysqlite3")
 
 import chromadb
 from chromadb.config import Settings
@@ -236,14 +244,13 @@ class PDFIndex:
             # ef_search élevé : meilleur rappel, coût négligeable pour un seul document.
             collection_configuration={"hnsw": {"space": "cosine", "ef_search": 200}},
         )
+        # close() est aussi appele quand la session du visiteur disparait.
+        self.close = weakref.finalize(self, self._client.delete_collection, self._name)
         batch = 64  # par lots : ChromaDB limite la taille d'un ajout
         for start in range(0, len(chunks), batch):
             self.store.add_documents(chunks[start : start + batch])
             if on_progress:
                 on_progress(min(start + batch, len(chunks)) / len(chunks))
-
-    def close(self) -> None:
-        self._client.delete_collection(self._name)
 
     def sample(self) -> str:
         """Extrait représentatif, pour détecter la langue du document."""

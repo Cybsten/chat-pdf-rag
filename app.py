@@ -12,6 +12,7 @@ from rag import FastEmbedEmbeddings, PDFError, PDFIndex, load_pdf
 
 load_dotenv()
 st.set_page_config(page_title="Chat avec votre PDF", page_icon="📄")
+PUBLIC = os.getenv("PUBLIC_MODE") == "1"
 
 
 @st.cache_resource(show_spinner="Chargement du modèle d'embeddings (long la 1re fois)…")
@@ -53,11 +54,13 @@ with st.sidebar:
     uploaded = st.file_uploader("Fichier PDF", type="pdf")
 
     st.header("Modèle")
-    provider_name = st.selectbox("Fournisseur", list(PROVIDERS))
+    provider_name = st.selectbox("Fournisseur", list(PROVIDERS)[:1] if PUBLIC else list(PROVIDERS))
     provider = PROVIDERS[provider_name]
     model = st.selectbox("Modèle", provider.models)
     api_key = None
-    if provider.key_env:
+    if PUBLIC:
+        api_key = os.getenv("GROQ_API_KEY")
+    elif provider.key_env:
         typed = st.text_input(
             f"Clé API ({provider.key_env})",
             type="password",
@@ -72,6 +75,9 @@ with st.sidebar:
         4,
         help="Plus de pages = plus de contexte, mais plus de tokens consommés.",
     )
+    if PUBLIC:
+        max_pages = min(max_pages, 3)
+        st.caption("Pas de documents confidentiels : le texte est envoyé à Groq.")
     if st.button("Effacer la conversation"):
         st.session_state.messages = []
 
@@ -124,6 +130,12 @@ if question:
         st.error(f"Ajoutez votre clé API {provider.key_env} dans la barre latérale ou dans .env.")
         st.stop()
 
+    if PUBLIC:
+        st.session_state.total = st.session_state.get("total", 0) + 1
+        if st.session_state.total > 15:
+            st.warning("Limite de 15 questions atteinte pour cette session.")
+            st.stop()
+
     with st.chat_message("user"):
         st.markdown(safe_markdown(question))
 
@@ -141,7 +153,11 @@ if question:
                     max_pages=max_pages,
                 )
         except Exception as exc:
-            st.error(f"Erreur du modèle : {exc}")
+            st.error(
+                "Limite atteinte ou service indisponible. Réessayez dans une minute."
+                if PUBLIC
+                else f"Erreur du modèle : {exc}"
+            )
             st.stop()
         reply = {
             "role": "assistant",
