@@ -1,5 +1,5 @@
 # 📄 Chat avec votre PDF (RAG)
-
+**Démo en ligne :** https://cybsten-chat-pdf.streamlit.app
 Application qui répond aux questions sur un PDF (cours, contrat, livre) **à partir de son
 contenu**, en indiquant les **numéros de page** utilisés.
 
